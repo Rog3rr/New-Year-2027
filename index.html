@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy New Year 2027 ✨</title>
+<style>
+  :root {
+    --sky-top: #140829;
+    --sky-mid: #341363;
+    --sky-low: #1b0b38;
+    --text: #f8f5ff;
+    --muted: rgba(248, 245, 255, 0.78);
+    --gold: #ffd166;
+    --rose: #ff758f;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(ellipse at 50% 18%, rgba(154, 78, 255, 0.34), transparent 58%),
+      radial-gradient(circle at 80% 82%, rgba(255, 117, 143, 0.14), transparent 45%),
+      linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 52%, var(--sky-low) 100%);
+  }
+
+  canvas#sky {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .music-btn {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 20;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(20, 9, 41, 0.55);
+    color: var(--text);
+    padding: 8px 13px;
+    border-radius: 999px;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+  }
+
+  .stage {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: 28px 20px 64px;
+    cursor: pointer;
+  }
+
+  .scene {
+    position: absolute;
+    width: min(92vw, 560px);
+    text-align: center;
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+    filter: blur(6px);
+    pointer-events: none;
+    transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), filter 0.65s ease;
+  }
+
+  .scene.active {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+    pointer-events: auto;
+  }
+
+  h1 {
+    margin: 0 0 12px;
+    font-size: clamp(34px, 7.5vw, 56px);
+    line-height: 1.08;
+    text-shadow: 0 0 28px rgba(255, 209, 102, 0.28);
+  }
+
+  h2 {
+    margin: 0 0 12px;
+    font-size: clamp(24px, 5.5vw, 38px);
+    line-height: 1.18;
+    text-shadow: 0 0 22px rgba(255, 209, 102, 0.22);
+  }
+
+  p {
+    margin: 0 auto;
+    max-width: 42ch;
+    color: var(--muted);
+    font-size: clamp(16px, 4vw, 20px);
+    line-height: 1.65;
+  }
+
+  .lantern-field {
+    position: relative;
+    height: 230px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 8px;
+  }
+
+  .lantern {
+    width: 102px;
+    height: 128px;
+    border-radius: 30px 30px 14px 14px;
+    background: radial-gradient(circle at 50% 34%, #fff7c2, #ff9f1c 62%, #b83b2a);
+    box-shadow: 0 0 65px rgba(255, 174, 58, 0.8), 0 0 120px rgba(255, 120, 50, 0.35);
+    display: grid;
+    place-items: center;
+    font-size: 28px;
+    animation: lanternBob 3.8s ease-in-out infinite;
+  }
+
+  .lantern::after {
+    content: "";
+    position: absolute;
+    bottom: -10px;
+    width: 28px;
+    height: 10px;
+    border-radius: 0 0 8px 8px;
+    background: #ffd166;
+    box-shadow: 0 6px 18px rgba(255, 209, 102, 0.9);
+  }
+
+  @keyframes lanternBob {
+    0%, 100% { transform: translateY(10px) rotate(-1.5deg); }
+    50% { transform: translateY(-16px) rotate(1.5deg); }
+  }
+
+  .letter {
+    text-align: left;
+    padding: 28px 24px;
+    border-radius: 22px;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+    backdrop-filter: blur(10px);
+  }
+
+  .letter .sig {
+    margin-top: 18px;
+    text-align: right;
+    color: var(--gold);
+    font-style: italic;
+    font-size: 17px;
+  }
+
+  .rocket-stage {
+    position: relative;
+    height: 220px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 44px;
+    margin: 12px 0 18px;
+  }
+
+  .rocket {
+    position: relative;
+    font-size: 58px;
+    transform: translateY(55px) rotate(-18deg);
+    opacity: 0;
+  }
+
+  .rocket.second {
+    transform: translateY(70px) rotate(18deg);
+    font-size: 52px;
+  }
+
+  .rocket::after {
+    content: "✦";
+    position: absolute;
+    left: 50%;
+    bottom: -24px;
+    transform: translateX(-50%) scale(0.4);
+    font-size: 26px;
+    color: var(--gold);
+    text-shadow: 0 0 16px #ff9f1c, 0 0 32px #ff595e;
+    opacity: 0;
+  }
+
+  .scene.active .rocket {
+    animation: rocketTakeoff 2.2s cubic-bezier(0.18, 0.85, 0.32, 1) forwards;
+  }
+
+  .scene.active .rocket.second {
+    animation-delay: 0.35s;
+  }
+
+  .scene.active .rocket::after {
+    animation: sparkTrail 2.2s ease-out forwards;
+  }
+
+  .scene.active .rocket.second::after {
+    animation-delay: 0.35s;
+  }
+
+  @keyframes rocketTakeoff {
+    0% { opacity: 0; transform: translateY(65px) rotate(-18deg) scale(0.85); }
+    20% { opacity: 1; }
+    72% { opacity: 1; transform: translateY(-95px) rotate(-26deg) scale(1.06); }
+    100% { opacity: 0.25; transform: translateY(-145px) rotate(-32deg) scale(0.75); }
+  }
+
+  @keyframes sparkTrail {
+    0% { opacity: 0; transform: translateX(-50%) translateY(0) scale(0.5); }
+    25% { opacity: 1; }
+    100% { opacity: 0; transform: translateX(-50%) translateY(72px) scale(1.8); }
+  }
+
+  .promise-card {
+    margin: 22px auto 0;
+    width: min(86vw, 350px);
+    min-height: 124px;
+    padding: 26px 22px;
+    border-radius: 18px;
+    background: linear-gradient(145deg, rgba(255, 209, 102, 0.22), rgba(255, 117, 143, 0.14));
+    border: 1px solid rgba(255, 209, 102, 0.5);
+    box-shadow: 0 0 36px rgba(255, 209, 102, 0.18);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+  }
+
+  .promise-card:active { transform: scale(0.97); }
+  .promise-text { display: none; font-size: 22px; font-weight: 600; color: #fff; }
+  .promise-card.open .promise-prompt { display: none; }
+  .promise-card.open .promise-text { display: block; animation: popIn 0.45s ease; }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.86); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .toast-wrap {
+    position: relative;
+    height: 150px;
+    display: grid;
+    place-items: center;
+    margin: 8px 0 12px;
+  }
+
+  .glasses {
+    font-size: 84px;
+    filter: drop-shadow(0 0 24px rgba(255, 209, 102, 0.55));
+  }
+
+  .scene.active .glasses {
+    animation: clinkHit 1.5s ease-in-out infinite;
+  }
+
+  .glint {
+    position: absolute;
+    top: 14px;
+    font-size: 28px;
+    color: var(--gold);
+    opacity: 0;
+  }
+
+  .scene.active .glint {
+    animation: glintFlash 1.5s ease-in-out infinite;
+  }
+
+  @keyframes clinkHit {
+    0%, 100% { transform: rotate(0deg) scale(1); }
+    35% { transform: rotate(-11deg) scale(1.06); }
+    55% { transform: rotate(11deg) scale(1.08); }
+    75% { transform: rotate(-4deg) scale(1.02); }
+  }
+
+  @keyframes glintFlash {
+    0%, 42% { opacity: 0; transform: scale(0.4) rotate(0deg); }
+    56% { opacity: 1; transform: scale(1.35) rotate(45deg); }
+    100% { opacity: 0; transform: scale(0.2) rotate(90deg); }
+  }
+
+  .polaroid-stack {
+    position: relative;
+    width: min(88vw, 340px);
+    height: 360px;
+    margin: 18px auto 0;
+  }
+
+  .polaroid {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: min(68vw, 240px);
+    height: 300px;
+    background: #fff;
+    padding: 12px 12px 24px;
+    border-radius: 5px;
+    box-shadow: 0 24px 55px rgba(0, 0, 0, 0.55);
+    opacity: 0;
+    filter: blur(14px) brightness(1.45);
+    transform: translateY(28px) scale(0.9) rotate(var(--rot, 0deg));
+    transition: opacity 0.7s ease, filter 0.85s ease, transform 0.75s cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+
+  .polaroid.shown {
+    opacity: 1;
+    filter: blur(0) brightness(1);
+    transform: translate(var(--tx, 0px), var(--ty, 0px)) scale(1) rotate(var(--rot, 0deg));
+  }
+
+  .polaroid img,
+  .polaroid video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    background: #23163b;
+  }
+
+  .finale p {
+    margin: 10px auto;
+    color: var(--text);
+    font-size: clamp(20px, 4.6vw, 28px);
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .scene.active .finale p.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .finale .gold {
+    color: var(--gold);
+    font-weight: 700;
+    text-shadow: 0 0 24px rgba(255, 209, 102, 0.35);
+  }
+
+  .replay-btn {
+    margin-top: 26px;
+    border: 1px solid rgba(255, 209, 102, 0.55);
+    background: rgba(255, 209, 102, 0.14);
+    color: var(--gold);
+    padding: 10px 22px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: opacity 0.5s ease, transform 0.5s ease, background 0.2s ease;
+    backdrop-filter: blur(8px);
+  }
+
+  .replay-btn.visible {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  .replay-btn:hover {
+    background: rgba(255, 209, 102, 0.24);
+  }
+
+  .hint {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.52);
+    pointer-events: none;
+    animation: hintPulse 2.4s ease-in-out infinite;
+  }
+
+  .hint.locked {
+    animation: none;
+    opacity: 0.78;
+    color: var(--gold);
+  }
+
+  @keyframes hintPulse {
+    0%, 100% { opacity: 0.35; }
+    50% { opacity: 0.85; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="sky"></canvas>
+
+<audio id="bgMusic" loop preload="auto">
+  <source src="background%20music.mp3" type="audio/mpeg">
+  <source src="background music.mp3" type="audio/mpeg">
+</audio>
+
+<button class="music-btn" id="musicBtn" type="button">Sound Off</button>
+
+<main class="stage" id="stage">
+  <section class="scene active" data-type="slide">
+    <h1>Happy New Year,<br>Suchuu</h1>
+    <p>Because my 2027 starts with you.</p>
+  </section>
+
+  <section class="scene" data-type="slide">
+    <div class="lantern-field">
+      <div class="lantern">💛</div>
+    </div>
+    <h2>Here’s to something…</h2>
+    <p>Warm nights, quiet talks, and every little moment ahead.</p>
+  </section>
+
+  <section class="scene" data-type="slide">
+    <div class="letter">
+      <p>Suchuu, thank you for making last year so happy. Loving you is my favorite thing in the world. In 2027, I want more of us, same love, and me right next to you.</p>
+      <div class="sig">— Yours</div>
+    </div>
+  </section>
+
+  <section class="scene" data-type="burst">
+    <h2>Blessed with peace and love</h2>
+    <div class="rocket-stage">
+      <div class="rocket">🧨</div>
+      <div class="rocket second">🚀</div>
+    </div>
+    <p>Wishing you bright skies, calm days, and big laughs.</p>
+  </section>
+
+  <section class="scene" data-type="slide">
+    <h2>What I promise you in 2027</h2>
+    <div class="promise-card" id="promiseCard">
+      <div class="promise-prompt">Tap to reveal ✨</div>
+      <div class="promise-text">Holding your hand, always.</div>
+    </div>
+  </section>
+
+  <section class="scene" data-type="toast">
+    <div class="toast-wrap">
+      <div class="glint">✦</div>
+      <div class="glasses">🥂</div>
+    </div>
+    <h2>To every chapter ahead</h2>
+    <p>Choosing you every single time.</p>
+  </section>
+
+  <section class="scene" data-type="polaroids">
+    <h2>More of these, in 2027</h2>
+    <div class="polaroid-stack" id="polaroidStack">
+      <div class="polaroid" style="--rot:-5deg; --tx:-12px; --ty:4px;">
+        <img src="photo1.jpeg" alt="">
+      </div>
+      <div class="polaroid" style="--rot:4deg; --tx:12px; --ty:-4px;">
+        <img src="photo2.jpeg" alt="">
+      </div>
+      <div class="polaroid" style="--rot:-2deg; --tx:5px; --ty:8px;">
+        <img src="photo3.jpeg" alt="">
+      </div>
+      <div class="polaroid" style="--rot:3deg; --tx:6px; --ty:12px;">
+        <video src="clip1.mp4" autoplay muted loop playsinline preload="metadata"></video>
+      </div>
+    </div>
+  </section>
+
+  <section class="scene" data-type="finale">
+    <div class="finale" id="finale">
+      <p>Every wish, every promise,</p>
+      <p>every dream, every moment…</p>
+      <p class="gold">You are my 2027. You are my love.</p>
+    </div>
+    <button class="replay-btn" id="replayBtn" type="button">Replay</button>
+  </section>
+</main>
+
+<div class="hint" id="hint">Tap anywhere</div>
+
+<script>
+  const canvas = document.getElementById("sky");
+  const ctx = canvas.getContext("2d");
+  const scenes = Array.from(document.querySelectorAll(".scene"));
+  const stage = document.getElementById("stage");
+  const promiseCard = document.getElementById("promiseCard");
+  const polaroids = Array.from(document.querySelectorAll(".polaroid"));
+  const finaleLines = Array.from(document.querySelectorAll("#finale p"));
+  const replayBtn = document.getElementById("replayBtn");
+  const hint = document.getElementById("hint");
+  const music = document.getElementById("bgMusic");
+  const musicBtn = document.getElementById("musicBtn");
+
+  let w = 0, h = 0, dpr = 1;
+  let sceneIndex = 0;
+  let polaroidStep = 0;
+  let finaleStep = 0;
+  let audioStarted = false;
+  let soundEnabled = false;
+  let usingFallbackBg = false;
+
+  const stars = [];
+  const shootingStars = [];
+  const sparks = [];
+
+  let audioCtx = null;
+  let masterGain = null;
+  let ambientTimer = null;
+  let noiseBuffer = null;
+
+  function ensureAudio() {
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        audioCtx = new AC();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 0.85;
+        masterGain.connect(audioCtx.destination);
+
+        const len = audioCtx.sampleRate * 1.4;
+        noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    } catch {
+      return null;
+    }
+  }
+
+  function startAmbientFallback() {
+    if (usingFallbackBg) return;
+    const ctxAudio = ensureAudio();
+    if (!ctxAudio) return;
+    usingFallbackBg = true;
+
+    try {
+      const padGain = ctxAudio.createGain();
+      padGain.gain.value = 0.055;
+      padGain.connect(masterGain);
+
+      const freqs = [130.81, 196.0, 246.94, 329.63];
+      freqs.forEach((f, idx) => {
+        const osc = ctxAudio.createOscillator();
+        const filter = ctxAudio.createBiquadFilter();
+        osc.type = idx % 2 === 0 ? "sine" : "triangle";
+        osc.frequency.value = f;
+        filter.type = "lowpass";
+        filter.frequency.value = 620;
+        osc.connect(filter);
+        filter.connect(padGain);
+        osc.start();
+      });
+
+      const notes = [523.25, 659.25, 783.99, 987.77, 1046.5];
+      let step = 0;
+      ambientTimer = setInterval(() => {
+        if (!soundEnabled || !usingFallbackBg || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = ctxAudio.createOscillator();
+        const g = ctxAudio.createGain();
+        osc.type = "sine";
+        osc.frequency.value = notes[step % notes.length];
+        step++;
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.exponentialRampToValueAtTime(0.035, now + 0.08);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 2.8);
+        osc.connect(g);
+        g.connect(masterGain);
+        osc.start(now);
+        osc.stop(now + 2.9);
+      }, 2400);
+    } catch {
+      usingFallbackBg = false;
+    }
+  }
+
+  async function enableSound() {
+    soundEnabled = true;
+    musicBtn.textContent = "Sound On";
+    ensureAudio();
+
+    if (!audioStarted) {
+      audioStarted = true;
+      try {
+        music.volume = 0.2;
+        await music.play();
+        usingFallbackBg = false;
+      } catch {
+        startAmbientFallback();
+      }
+    } else if (usingFallbackBg && masterGain && audioCtx) {
+      masterGain.gain.setTargetAtTime(0.85, audioCtx.currentTime, 0.08);
+    } else {
+      music.play().catch(() => startAmbientFallback());
+    }
+  }
+
+  function disableSound() {
+    soundEnabled = false;
+    musicBtn.textContent = "Sound Off";
+    try { music.pause(); } catch {}
+    if (masterGain && audioCtx) {
+      masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.06);
+    }
+  }
+
+  function playRocketSound() {
+    if (!soundEnabled) return;
+    const c = ensureAudio();
+    if (!c || !noiseBuffer) return;
+
+    try {
+      const now = c.currentTime;
+      const src = c.createBufferSource();
+      src.buffer = noiseBuffer;
+      const filter = c.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.Q.value = 1.6;
+      filter.frequency.setValueAtTime(240, now);
+      filter.frequency.exponentialRampToValueAtTime(2200, now + 1.15);
+
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.exponentialRampToValueAtTime(0.32, now + 0.14);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 1.25);
+
+      src.connect(filter);
+      filter.connect(g);
+      g.connect(masterGain);
+      src.start(now);
+      src.stop(now + 1.3);
+
+      setTimeout(() => {
+        if (!soundEnabled || !audioCtx) return;
+        const t = audioCtx.currentTime;
+        const burst = audioCtx.createBufferSource();
+        burst.buffer = noiseBuffer;
+        const hp = audioCtx.createBiquadFilter();
+        hp.type = "highpass";
+        hp.frequency.value = 1100;
+        const bg = audioCtx.createGain();
+        bg.gain.setValueAtTime(0.28, t);
+        bg.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+        burst.connect(hp);
+        hp.connect(bg);
+        bg.connect(masterGain);
+        burst.start(t);
+        burst.stop(t + 0.6);
+      }, 680);
+    } catch {}
+  }
+
+  function playClinkSound() {
+    if (!soundEnabled) return;
+    const c = ensureAudio();
+    if (!c) return;
+
+    try {
+      const hit = (delay, baseFreq) => {
+        const t = c.currentTime + delay;
+        [baseFreq, baseFreq * 2.17, baseFreq * 3.41].forEach((freq, i) => {
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, t);
+          const peak = 0.35 / (i + 1);
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.exponentialRampToValueAtTime(peak, t + 0.008);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.95);
+          osc.connect(gain);
+          gain.connect(masterGain);
+          osc.start(t);
+          osc.stop(t + 1.0);
+        });
+      };
+
+      hit(0, 1880);
+      hit(0.11, 2240);
+    } catch {}
+  }
+
+  function playShutterSound() {
+    if (!soundEnabled) return;
+    const c = ensureAudio();
+    if (!c || !noiseBuffer) return;
+
+    try {
+      const click = (offset, freq, dur, vol) => {
+        const t = c.currentTime + offset;
+        const src = c.createBufferSource();
+        src.buffer = noiseBuffer;
+        const filter = c.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.setValueAtTime(freq, t);
+        filter.Q.value = 3.2;
+
+        const gain = c.createGain();
+        gain.gain.setValueAtTime(vol, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(masterGain);
+        src.start(t);
+        src.stop(t + dur + 0.02);
+      };
+
+      click(0, 2600, 0.045, 0.85);
+      click(0.065, 1650, 0.055, 0.70);
+    } catch {}
+  }
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = window.innerWidth || 390;
+    h = window.innerHeight || 844;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function initStars() {
+    stars.length = 0;
+    const count = Math.min(140, Math.floor((w * h) / 7000));
+    for (let i = 0; i < count; i++) {
+      stars.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: 0.6 + Math.random() * 1.9,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.015 + Math.random() * 0.035
+      });
+    }
+  }
+
+  function spawnShootingStar() {
+    shootingStars.push({
+      x: Math.random() * w * 0.85,
+      y: Math.random() * h * 0.38,
+      vx: 7 + Math.random() * 6,
+      vy: 3.5 + Math.random() * 3.5,
+      life: 1
+    });
+  }
+
+  function burstSparks(x, y, count = 48) {
+    const palette = ["#ffd166", "#ff758f", "#fff3b0", "#c77dff", "#ff9f1c"];
+    for (let i = 0; i < count; i++) {
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+      const speed = 1.6 + Math.random() * 5.2;
+      sparks.push({
+        x, y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        size: 1.5 + Math.random() * 2.8,
+        color: palette[Math.floor(Math.random() * palette.length)],
+        life: 1
+      });
+    }
+  }
+
+  function drawSky() {
+    ctx.clearRect(0, 0, w, h);
+
+    for (const s of stars) {
+      s.phase += s.speed;
+      const alpha = 0.28 + 0.72 * (0.5 + 0.5 * Math.sin(s.phase));
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255, 250, 255, ${alpha.toFixed(3)})`;
+      ctx.fill();
+    }
+
+    for (let i = shootingStars.length - 1; i >= 0; i--) {
+      const st = shootingStars[i];
+      const tailX = st.x - st.vx * 8;
+      const tailY = st.y - st.vy * 8;
+      const grad = ctx.createLinearGradient(st.x, st.y, tailX, tailY);
+      grad.addColorStop(0, `rgba(255, 255, 255, ${st.life})`);
+      grad.addColorStop(1, "rgba(255, 255, 255, 0)");
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(st.x, st.y);
+      ctx.lineTo(tailX, tailY);
+      ctx.stroke();
+
+      st.x += st.vx;
+      st.y += st.vy;
+      st.life -= 0.022;
+      if (st.life <= 0) shootingStars.splice(i, 1);
+    }
+
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const p = sparks[i];
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.07;
+      p.life -= 0.02;
+      if (p.life <= 0) sparks.splice(i, 1);
+    }
+
+    requestAnimationFrame(drawSky);
+  }
+
+  function revealPolaroid(index) {
+    const card = polaroids[index];
+    if (!card) return;
+    card.classList.add("shown");
+    const vid = card.querySelector("video");
+    if (vid) vid.play().catch(() => {});
+  }
+
+  function updateHint() {
+    const isLast = sceneIndex === scenes.length - 1;
+    const finaleDone = finaleStep >= finaleLines.length;
+    replayBtn.classList.toggle("visible", isLast && finaleDone);
+    if (isLast && finaleDone) {
+      hint.textContent = "Happy New Year 2027 ✨";
+      hint.classList.add("locked");
+    } else {
+      hint.textContent = "Tap anywhere";
+      hint.classList.remove("locked");
+    }
+  }
+
+  function enterSceneEffects(sc) {
+    polaroids.forEach(p => p.classList.remove("shown"));
+    finaleLines.forEach(l => l.classList.remove("show"));
+    replayBtn.classList.remove("visible");
+    polaroidStep = 0;
+    finaleStep = 0;
+
+    const type = sc.dataset.type;
+    if (type === "burst") {
+      playRocketSound();
+      setTimeout(() => burstSparks(w * 0.5, h * 0.34, 65), 650);
+    }
+    if (type === "toast") {
+      setTimeout(() => {
+        playClinkSound();
+        burstSparks(w * 0.5, h * 0.38, 42);
+      }, 420);
+    }
+    if (type === "polaroids") {
+      revealPolaroid(0);
+      polaroidStep = 1;
+      playShutterSound();
+    }
+    if (type === "finale") {
+      finaleLines[0].classList.add("show");
+      finaleStep = 1;
+    }
+    updateHint();
+  }
+
+  function goToNextScene() {
+    if (sceneIndex >= scenes.length - 1) {
+      updateHint();
+      return;
+    }
+    sceneIndex++;
+    scenes.forEach((sc, i) => sc.classList.toggle("active", i === sceneIndex));
+    enterSceneEffects(scenes[sceneIndex]);
+  }
+
+  function replayStory() {
+    sceneIndex = 0;
+    polaroidStep = 0;
+    finaleStep = 0;
+    promiseCard.classList.remove("open");
+    polaroids.forEach(p => {
+      p.classList.remove("shown");
+      const vid = p.querySelector("video");
+      if (vid) vid.currentTime = 0;
+    });
+    finaleLines.forEach(l => l.classList.remove("show"));
+    replayBtn.classList.remove("visible");
+    scenes.forEach((sc, i) => sc.classList.toggle("active", i === 0));
+    updateHint();
+  }
+
+  replayBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    replayStory();
+  });
+
+  promiseCard.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (!soundEnabled) enableSound().catch(() => {});
+    promiseCard.classList.toggle("open");
+    burstSparks(w * 0.5, h * 0.52, 42);
+  });
+
+  stage.addEventListener("click", (e) => {
+    if (!soundEnabled && !audioStarted) {
+      enableSound().catch(() => {});
+    }
+
+    const current = scenes[sceneIndex];
+    const type = current.dataset.type;
+
+    if (type === "polaroids" && polaroidStep < polaroids.length) {
+      revealPolaroid(polaroidStep);
+      polaroidStep++;
+      playShutterSound();
+      burstSparks(e.clientX || w * 0.5, e.clientY || h * 0.5, 18);
+      return;
+    }
+
+    if (type === "finale") {
+      if (finaleStep < finaleLines.length) {
+        finaleLines[finaleStep].classList.add("show");
+        finaleStep++;
+        updateHint();
+      }
+      return;
+    }
+
+    goToNextScene();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight" || e.key === " ") {
+      stage.click();
+    }
+  });
+
+  musicBtn.addEventListener("click", async (e) => {
+    e.stopPropagation();
+    if (soundEnabled) {
+      disableSound();
+    } else {
+      await enableSound();
+    }
+  });
+
+  window.addEventListener("resize", () => {
+    resize();
+    initStars();
+  });
+
+  resize();
+  initStars();
+  drawSky();
+  setInterval(() => {
+    if (Math.random() < 0.72) spawnShootingStar();
+  }, 2400);
+</script>
+</body>
+</html>
